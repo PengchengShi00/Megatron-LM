@@ -1,18 +1,26 @@
 
+# pkill -9 python || true
+# pkill -9 sglang || true
+# ray stop --force || true
+# pkill -9 ray || true
+# pkill -9 redis || true
+# pkill -9 -f 'examples/qwen/run_pretrain.sh'
+
+# sleep 2
 
 # 环境配置
-source /mnt/shared-storage-user/zoutong/jiaopenglong/llm-torch2.4-flash2.6.3.sh
-conda install -c conda-forge "libstdcxx-ng>=13"
+source /mnt/shared-storage-user/ailab-sys/shipengcheng/miniconda3/envs/llm-torch2.4-flash2.6.3/bin/activate 
 
 # apt install tmux
 export CUDA_DEVICE_MAX_CONNECTIONS=1
+export PATH=/usr/local/nvidia/bin:$PATH 
+export LD_LIBRARY_PATH=/usr/local/nvidia/lib64:/usr/local/cuda-12.8/lib64:$LD_LIBRARY_PATH
 
 
 cd /mnt/shared-storage-user/ailab-sys/shipengcheng/develop/Megatron-LM
 
-CHECKPOINT_PATH=/mnt/shared-storage-user/ailab-sys/shipengcheng/Megatron-LM-core_v0.12.1/ckpt/PT/Qwen3_8B_iter0_nv
-TOKENIZER_MODEL=/mnt/shared-storage-user/ailab-sys/shipengcheng/CKPT/model/Qwen3-8B-Base
-VOCAB_FILE=/mnt/shared-storage-user/ailab-sys/shipengcheng/CKPT/model/Qwen3-8B-Base/vocab.json
+TOKENIZER_MODEL=/mnt/shared-storage-gpfs2/gpfs2-shared-public/huggingface/hub/models--Qwen--Qwen3-8B-Base/snapshots/49e3418fbbbca6ecbdf9608b4d22e5a407081db4
+VOCAB_FILE=/mnt/shared-storage-gpfs2/gpfs2-shared-public/huggingface/hub/models--Qwen--Qwen3-8B-Base/snapshots/49e3418fbbbca6ecbdf9608b4d22e5a407081db4/vocab.json
 DATA_PATH="/mnt/shared-storage-user/ailab-sys/shipengcheng/Datasets/c4/group0/data_text_document"
 
 
@@ -123,6 +131,4 @@ torchrun $DISTRIBUTED_ARGS pretrain_gpt.py \
     $OPTIMIZE_ARGS \
     $TRAIN_ARGS \
     $MODEL_PARALLEL_ARGS \
-    --load ${CHECKPOINT_PATH} \
     --distributed-backend nccl
-    # | tee -a logs/PreTrain/Qwen3_8B/train_mcore_qwen3_8b_rank${NODE_RANK}.log
